@@ -1,0 +1,162 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    transition: all 0.2s;
+  }
+  
+  body {
+    background: linear-gradient(to bottom right, #f0fdf4, rgba(167, 243, 208, 0.2), #dcfce7);
+  }
+}
+
+@layer components {
+  /* Playful button styles */
+  .btn-playful {
+    padding: 0.75rem 1.5rem;
+    border-radius: 0.5rem;
+    font-weight: 700;
+    color: white;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    background: linear-gradient(to right, #6ee7b7, #22c55e);
+    transform: scale(1);
+    transition: all 0.3s;
+  }
+  
+  .btn-playful:hover {
+    background: linear-gradient(to right, #22c55e, #34d399);
+    transform: scale(1.05);
+    box-shadow: 0 20px 25px -5px rgba(34, 197, 94, 0.5);
+    animation: glow 1s ease-in-out infinite alternate;
+  }
+  
+  .btn-playful:active {
+    transform: scale(0.95);
+  }
+  
+  /* Card styles with playful effects */
+  .card-playful {
+    background: white;
+    border-radius: 0.75rem;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    padding: 1.5rem;
+    border: 2px solid transparent;
+    transition: all 0.3s;
+  }
+  
+  .card-playful:hover {
+    box-shadow: 0 25px 50px -12px rgba(34, 197, 94, 0.3);
+    transform: translateY(-0.5rem) scale(1.02);
+    border-color: #6ee7b7;
+  }
+  
+  /* Spooky input styles */
+  .input-playful {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border-radius: 0.5rem;
+    border: 2px solid #86efac;
+    background: white;
+    transition: all 0.3s;
+  }
+  
+  .input-playful:hover {
+    background: #f0fdf4;
+  }
+  
+  .input-playful:focus {
+    border-color: #6ee7b7;
+    outline: none;
+    box-shadow: 0 0 0 4px rgba(167, 243, 208, 0.5), 0 0 15px rgba(34, 197, 94, 0.3);
+  }
+  
+  /* Animated gradient text */
+  .text-gradient-green {
+    background: linear-gradient(to right, #16a34a, #34d399);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+}
+
+@layer utilities {
+  .animate-float {
+    animation: float 3s ease-in-out infinite;
+  }
+  
+  .animate-glow {
+    animation: glow 2s ease-in-out infinite alternate;
+  }
+  
+  /* Responsive text sizes */
+  .text-responsive-xl {
+    font-size: 1.5rem;
+  }
+  
+  @media (min-width: 640px) {
+    .text-responsive-xl {
+      font-size: 1.875rem;
+    }
+  }
+  
+  @media (min-width: 768px) {
+    .text-responsive-xl {
+      font-size: 2.25rem;
+    }
+  }
+  
+  @media (min-width: 1024px) {
+    .text-responsive-xl {
+      font-size: 3rem;
+    }
+  }
+  
+  .text-responsive-lg {
+    font-size: 1.125rem;
+  }
+  
+  @media (min-width: 640px) {
+    .text-responsive-lg {
+      font-size: 1.25rem;
+    }
+  }
+  
+  @media (min-width: 768px) {
+    .text-responsive-lg {
+      font-size: 1.5rem;
+    }
+  }
+  
+  @media (min-width: 1024px) {
+    .text-responsive-lg {
+      font-size: 1.875rem;
+    }
+  }
+  
+  /* Smooth scrolling */
+  html {
+    scroll-behavior: smooth;
+  }
+  
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 10px;
+  }
+  
+  ::-webkit-scrollbar-track {
+    background: #dcfce7;
+  }
+  
+  ::-webkit-scrollbar-thumb {
+    background: #6ee7b7;
+    border-radius: 9999px;
+  }
+  
+  ::-webkit-scrollbar-thumb:hover {
+    background: #22c55e;
+  }
+}
+
