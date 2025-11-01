@@ -16,19 +16,27 @@
       <div class="bg-white rounded-lg shadow-lg overflow-hidden">
         <!-- Room Images Gallery -->
         <div class="relative">
-          <div v-if="roomImages.length > 0" class="grid grid-cols-1 md:grid-cols-2 gap-2 p-4 bg-gray-50">
-            <div
-              v-for="(img, index) in roomImages"
-              :key="index"
-              class="relative cursor-pointer group"
-              @click="openFullSizeImage(img)"
-            >
-              <img
-                :src="img"
-                :alt="`Room ${room?.number} - Photo ${index + 1}`"
-                class="w-full h-64 object-cover rounded-lg border-2 border-gray-200 group-hover:border-blue-500 transition"
-              />
-              <div class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-10 transition rounded-lg"></div>
+          <div v-if="roomImages.length > 0" class="p-4 bg-gray-50">
+            <h2 class="text-lg font-bold text-gray-900 mb-3">Room Photos ({{ roomImages.length }})</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              <div
+                v-for="(img, index) in roomImages"
+                :key="index"
+                class="relative cursor-pointer group"
+                @click="openFullSizeImage(img)"
+              >
+                <img
+                  :src="img"
+                  :alt="`Room ${room?.number} - Photo ${index + 1}`"
+                  class="w-full h-48 sm:h-56 object-cover rounded-lg border-2 border-gray-200 group-hover:border-blue-500 transition"
+                />
+                <div class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-10 transition rounded-lg flex items-center justify-center">
+                  <span class="opacity-0 group-hover:opacity-100 text-white font-semibold bg-black bg-opacity-50 px-3 py-1 rounded transition">View Full Size</span>
+                </div>
+                <div class="absolute top-2 right-2 bg-black bg-opacity-60 text-white px-2 py-1 rounded-md text-xs font-semibold">
+                  {{ index + 1 }}/{{ roomImages.length }}
+                </div>
+              </div>
             </div>
           </div>
           <div v-else class="w-full h-64 bg-gray-200 flex items-center justify-center">

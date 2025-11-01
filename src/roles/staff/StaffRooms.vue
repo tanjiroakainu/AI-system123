@@ -9,19 +9,45 @@
         :key="room.id"
         class="bg-white rounded-lg shadow hover:shadow-lg transition p-6"
       >
-        <div class="mb-4">
+        <div class="mb-4 relative">
           <div v-if="getRoomImages(room).length > 0" class="relative">
             <img :src="getRoomImages(room)[0]" :alt="`Room ${room.number}`" class="w-full h-48 object-cover rounded-md border" />
-            <button
-              v-if="getRoomImages(room).length > 0"
-              @click="viewRoomDetails(room)"
-              class="absolute bottom-2 right-2 bg-black bg-opacity-50 text-white px-3 py-1 rounded-md text-sm hover:bg-opacity-70"
-            >
-              See More ({{ getRoomImages(room).length }})
-            </button>
+            <!-- Photo Count Badge -->
+            <div class="absolute top-2 left-2 bg-black bg-opacity-60 text-white px-2 py-1 rounded-md text-xs font-semibold z-10">
+              📷 {{ getRoomImages(room).length }} Photo{{ getRoomImages(room).length > 1 ? 's' : '' }}
+            </div>
           </div>
-          <div v-else class="w-full h-48 bg-gray-200 rounded-md border flex items-center justify-center">
+          <div v-else class="w-full h-48 bg-gray-200 rounded-md border flex items-center justify-center relative">
             <p class="text-gray-400 text-sm">No photo available</p>
+          </div>
+          <!-- View All Photos Button - Always visible when photos exist -->
+          <button
+            v-if="getRoomImages(room).length > 0"
+            @click="viewRoomDetails(room)"
+            type="button"
+            class="absolute bottom-4 right-4 btn-playful px-4 py-2.5 rounded-lg text-sm font-bold shadow-2xl z-30 transition-all duration-200 hover:scale-110 border-2 border-white whitespace-nowrap"
+            style="min-width: 160px;"
+          >
+            👁️ View All Photos
+          </button>
+        </div>
+        
+        <!-- Inserted Photos Preview -->
+        <div v-if="getRoomImages(room).length > 1" class="mb-4">
+          <p class="text-xs font-semibold text-gray-600 mb-2">Inserted Photos:</p>
+          <div class="grid grid-cols-3 sm:grid-cols-5 gap-2">
+            <div
+              v-for="(img, index) in getRoomImages(room).slice(0, 5)"
+              :key="index"
+              class="relative cursor-pointer group"
+              @click="viewRoomDetails(room)"
+            >
+              <img
+                :src="img"
+                :alt="`Room ${room.number} - Photo ${index + 1}`"
+                class="w-full h-20 object-cover rounded-md border border-gray-200 group-hover:border-blue-500 transition"
+              />
+            </div>
           </div>
         </div>
         <div class="flex justify-between items-start mb-4">

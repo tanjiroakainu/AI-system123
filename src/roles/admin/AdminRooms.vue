@@ -68,7 +68,7 @@
               v-model.number="roomForm.capacity"
               type="number"
               required
-              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              class="input-playful w-full text-sm sm:text-base"
             />
           </div>
           <div>
@@ -78,14 +78,14 @@
               type="number"
               required
               step="0.01"
-              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              class="input-playful w-full text-sm sm:text-base"
             />
           </div>
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">Status</label>
             <select
               v-model="roomForm.status"
-              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              class="input-playful w-full text-sm sm:text-base"
             >
               <option value="available">Available</option>
               <option value="occupied">Occupied</option>
@@ -98,7 +98,7 @@
             <textarea
               v-model="roomForm.description"
               rows="3"
-              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              class="input-playful w-full text-sm sm:text-base"
             ></textarea>
           </div>
           <div>
@@ -107,23 +107,25 @@
               v-model="amenitiesInput"
               type="text"
               placeholder="WiFi, TV, AC, Mini Bar"
-              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              class="input-playful w-full text-sm sm:text-base"
             />
           </div>
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">Room Photos (Up to 5 photos)</label>
             <input
+              ref="fileInputRef"
               @change="handleMultipleFileSelect"
               type="file"
               accept="image/*"
               multiple
-              :max="5"
-              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              class="input-playful w-full text-sm sm:text-base"
             />
-            <p class="mt-1 text-xs text-gray-500">Choose files (up to 5 photos) for this room</p>
+            <p class="mt-1 text-xs text-gray-500">Choose files (up to 5 photos) for this room. Currently: {{ roomForm.images.length }}/5</p>
+            <p v-if="photoUploadError" class="mt-1 text-xs text-red-600 font-semibold">{{ photoUploadError }}</p>
+            <p v-if="photoUploadSuccess" class="mt-1 text-xs text-green-600 font-semibold">{{ photoUploadSuccess }}</p>
             <div v-if="roomForm.images && roomForm.images.length > 0" class="mt-3">
               <p class="text-xs text-gray-600 mb-2">Preview ({{ roomForm.images.length }}/5):</p>
-              <div class="grid grid-cols-5 gap-2">
+              <div class="grid grid-cols-3 sm:grid-cols-5 gap-2">
                 <div
                   v-for="(img, index) in roomForm.images"
                   :key="index"
@@ -132,6 +134,7 @@
                   <img :src="img" :alt="`Room photo ${index + 1}`" class="w-full h-20 object-cover rounded-md border" />
                   <button
                     @click="removeImage(index)"
+                    type="button"
                     class="absolute -top-1 -right-1 bg-red-500 text-white rounded-full w-5 h-5 text-xs flex items-center justify-center hover:bg-red-600"
                   >
                     ×
@@ -192,9 +195,9 @@
         <!-- Inserted Photos Preview -->
         <div v-if="getRoomImages(room).length > 1" class="mb-4">
           <p class="text-xs font-semibold text-gray-600 mb-2">Inserted Photos:</p>
-          <div class="grid grid-cols-3 gap-2">
+          <div class="grid grid-cols-3 sm:grid-cols-5 gap-2">
             <div
-              v-for="(img, index) in getRoomImages(room).slice(0, 3)"
+              v-for="(img, index) in getRoomImages(room).slice(0, 5)"
               :key="index"
               class="relative cursor-pointer group"
               @click="viewRoomDetails(room)"
@@ -204,9 +207,6 @@
                 :alt="`Room ${room.number} - Photo ${index + 1}`"
                 class="w-full h-20 object-cover rounded-md border border-gray-200 group-hover:border-blue-500 transition"
               />
-              <div v-if="index === 2 && getRoomImages(room).length > 3" class="absolute inset-0 bg-black bg-opacity-50 rounded-md flex items-center justify-center">
-                <span class="text-white text-xs font-bold">+{{ getRoomImages(room).length - 3 }}</span>
-              </div>
             </div>
           </div>
         </div>
@@ -288,6 +288,9 @@ const roomForm = ref({
   images: [] as string[]
 })
 const amenitiesInput = ref('')
+const fileInputRef = ref<HTMLInputElement | null>(null)
+const photoUploadError = ref('')
+const photoUploadSuccess = ref('')
 
 function loadRooms() {
   rooms.value = getRooms()
@@ -313,6 +316,11 @@ function closeModal() {
     images: []
   }
   amenitiesInput.value = ''
+  photoUploadError.value = ''
+  photoUploadSuccess.value = ''
+  if (fileInputRef.value) {
+    fileInputRef.value.value = ''
+  }
 }
 
 function handleMultipleFileSelect(event: Event) {
@@ -320,25 +328,87 @@ function handleMultipleFileSelect(event: Event) {
   const files = target.files
   if (!files || files.length === 0) return
 
-  const maxFiles = Math.min(files.length, 5 - roomForm.value.images.length)
+  // Clear previous messages
+  photoUploadError.value = ''
+  photoUploadSuccess.value = ''
+
+  // Check current image count
+  const currentCount = roomForm.value.images.length
+  const remainingSlots = 5 - currentCount
+
+  if (remainingSlots <= 0) {
+    photoUploadError.value = 'Maximum of 5 photos allowed. Please remove some photos first.'
+    if (fileInputRef.value) {
+      fileInputRef.value.value = ''
+    }
+    return
+  }
+
+  // Limit to remaining slots
+  const filesToProcess = Math.min(files.length, remainingSlots)
+  
+  // If user selected more than remaining slots, show warning
+  if (files.length > remainingSlots) {
+    photoUploadError.value = `You selected ${files.length} photos, but only ${remainingSlots} slot(s) remaining. Only the first ${remainingSlots} will be added.`
+  }
+
   const newImages: Promise<string>[] = []
 
-  for (let i = 0; i < maxFiles; i++) {
+  for (let i = 0; i < filesToProcess; i++) {
     const file = files[i]
-    const promise = new Promise<string>((resolve) => {
+    
+    // Validate file type
+    if (!file.type.startsWith('image/')) {
+      photoUploadError.value = `File "${file.name}" is not an image. Skipping...`
+      continue
+    }
+
+    // Validate file size (max 5MB per image)
+    if (file.size > 5 * 1024 * 1024) {
+      photoUploadError.value = `File "${file.name}" is too large (max 5MB). Skipping...`
+      continue
+    }
+
+    const promise = new Promise<string>((resolve, reject) => {
       const reader = new FileReader()
       reader.onload = (e) => {
         const result = e.target?.result as string
         resolve(result)
+      }
+      reader.onerror = () => {
+        reject(new Error(`Failed to read file: ${file.name}`))
       }
       reader.readAsDataURL(file)
     })
     newImages.push(promise)
   }
 
-  Promise.all(newImages).then((imageResults) => {
-    roomForm.value.images = [...roomForm.value.images, ...imageResults]
-  })
+  if (newImages.length === 0) {
+    if (fileInputRef.value) {
+      fileInputRef.value.value = ''
+    }
+    return
+  }
+
+  Promise.all(newImages)
+    .then((imageResults) => {
+      roomForm.value.images = [...roomForm.value.images, ...imageResults]
+      photoUploadSuccess.value = `Successfully added ${imageResults.length} photo(s)!`
+      // Reset file input
+      if (fileInputRef.value) {
+        fileInputRef.value.value = ''
+      }
+      // Clear success message after 3 seconds
+      setTimeout(() => {
+        photoUploadSuccess.value = ''
+      }, 3000)
+    })
+    .catch((error) => {
+      photoUploadError.value = `Error uploading photos: ${error.message}`
+      if (fileInputRef.value) {
+        fileInputRef.value.value = ''
+      }
+    })
 }
 
 function removeImage(index: number) {
@@ -360,6 +430,11 @@ function editRoom(room: Room) {
     images: room.images || (room.image ? [room.image] : [])
   }
   amenitiesInput.value = room.amenities.join(', ')
+  photoUploadError.value = ''
+  photoUploadSuccess.value = ''
+  if (fileInputRef.value) {
+    fileInputRef.value.value = ''
+  }
 }
 
 function handleSaveRoom() {

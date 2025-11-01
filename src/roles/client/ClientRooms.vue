@@ -83,9 +83,9 @@
         <!-- Inserted Photos Preview -->
         <div v-if="getRoomImages(room).length > 1" class="mb-4">
           <p class="text-xs font-semibold text-gray-600 mb-2">Inserted Photos:</p>
-          <div class="grid grid-cols-3 gap-2">
+          <div class="grid grid-cols-3 sm:grid-cols-5 gap-2">
             <div
-              v-for="(img, index) in getRoomImages(room).slice(0, 3)"
+              v-for="(img, index) in getRoomImages(room).slice(0, 5)"
               :key="index"
               class="relative cursor-pointer group"
               @click="viewRoomDetails(room)"
@@ -95,9 +95,6 @@
                 :alt="`Room ${room.number} - Photo ${index + 1}`"
                 class="w-full h-20 object-cover rounded-md border border-gray-200 group-hover:border-blue-500 transition"
               />
-              <div v-if="index === 2 && getRoomImages(room).length > 3" class="absolute inset-0 bg-black bg-opacity-50 rounded-md flex items-center justify-center">
-                <span class="text-white text-xs font-bold">+{{ getRoomImages(room).length - 3 }}</span>
-              </div>
             </div>
           </div>
         </div>

@@ -60,14 +60,27 @@
               class="border border-gray-200 rounded-lg p-3 bg-gray-50"
             >
               <div v-if="getRoomImages(room).length > 0" class="mb-3">
-                <div class="relative">
+                <!-- Main Photo -->
+                <div class="relative mb-2">
                   <img :src="getRoomImages(room)[0]" :alt="`Room ${room.number}`" class="w-full h-32 object-cover rounded-md" />
-                  <span
-                    v-if="getRoomImages(room).length > 1"
-                    class="absolute bottom-1 right-1 bg-black bg-opacity-50 text-white px-2 py-0.5 rounded text-xs"
+                  <!-- Photo Count Badge -->
+                  <div class="absolute top-2 left-2 bg-black bg-opacity-70 text-white px-2 py-1 rounded-md text-xs font-semibold">
+                    📷 {{ getRoomImages(room).length }} Photo{{ getRoomImages(room).length > 1 ? 's' : '' }}
+                  </div>
+                </div>
+                <!-- All Photos Preview Grid (if more than 1) -->
+                <div v-if="getRoomImages(room).length > 1" class="grid grid-cols-5 gap-1">
+                  <div
+                    v-for="(img, index) in getRoomImages(room).slice(0, 5)"
+                    :key="index"
+                    class="relative"
                   >
-                    +{{ getRoomImages(room).length - 1 }} more
-                  </span>
+                    <img
+                      :src="img"
+                      :alt="`Room ${room.number} - Photo ${index + 1}`"
+                      class="w-full h-12 object-cover rounded border border-gray-200"
+                    />
+                  </div>
                 </div>
               </div>
               <div class="flex justify-between items-start mb-2">

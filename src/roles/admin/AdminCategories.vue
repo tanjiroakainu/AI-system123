@@ -58,8 +58,9 @@
       </div>
     </div>
 
-    <!-- Categories Table -->
-    <div class="bg-white rounded-lg shadow overflow-hidden">
+    <!-- Categories Table (Desktop) / Cards (Mobile) -->
+    <!-- Desktop Table View -->
+    <div class="hidden md:block bg-white rounded-lg shadow overflow-hidden">
       <table class="min-w-full divide-y divide-gray-200">
         <thead class="bg-gray-50">
           <tr>
@@ -105,6 +106,40 @@
           </tr>
         </tbody>
       </table>
+    </div>
+
+    <!-- Mobile Card View -->
+    <div class="md:hidden space-y-4">
+      <div
+        v-for="category in categories"
+        :key="category.id"
+        class="bg-white rounded-lg shadow p-4 card-playful"
+      >
+        <div class="flex justify-between items-start mb-3">
+          <h3 class="text-lg font-bold text-gray-900">{{ category.name }}</h3>
+          <div class="flex space-x-2">
+            <button
+              @click="editCategory(category)"
+              class="text-blue-600 hover:text-blue-900 text-sm font-medium px-2 py-1 rounded hover:bg-blue-50"
+            >
+              Edit
+            </button>
+            <button
+              @click="deleteCategory(category.id)"
+              class="text-red-600 hover:text-red-900 text-sm font-medium px-2 py-1 rounded hover:bg-red-50"
+            >
+              Delete
+            </button>
+          </div>
+        </div>
+        <p class="text-sm text-gray-600 mb-2">{{ category.description }}</p>
+        <p class="text-xs text-gray-500">
+          Created: {{ new Date(category.createdAt).toLocaleDateString() }}
+        </p>
+      </div>
+      <div v-if="categories.length === 0" class="text-center py-8 text-gray-500">
+        No categories found. Add your first category!
+      </div>
     </div>
   </div>
 </template>
